@@ -1,0 +1,148 @@
+<Window x:Class="ManiSkyAI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MANI SKY AI — Settings"
+        Width="540" Height="640"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+    <Border Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource BorderBrushTheme}"
+            BorderThickness="1.5"
+            CornerRadius="14">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="64"/>
+            </Grid.RowDefinitions>
+
+            <!-- Title bar -->
+            <Border Grid.Row="0" Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="14,14,0,0"
+                    MouseLeftButtonDown="OnDragHeader" Padding="18,0">
+                <DockPanel LastChildFill="False">
+                    <TextBlock Text="⚙  SETTINGS" VerticalAlignment="Center" FontSize="14" FontWeight="Bold"
+                               Foreground="{DynamicResource AccentBrush}" DockPanel.Dock="Left"/>
+                    <Button Content="✕" Click="OnClose" DockPanel.Dock="Right" Width="32" Height="28"
+                            Background="Transparent" Foreground="{DynamicResource TextMutedBrush}"
+                            BorderThickness="0" FontSize="14" Cursor="Hand"/>
+                </DockPanel>
+            </Border>
+
+            <!-- Body -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,14">
+                <StackPanel>
+                    <!-- API Key -->
+                    <TextBlock Text="GEMINI API KEY (Stored in Windows Credential Manager)" FontSize="11" FontWeight="Bold"
+                               Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <PasswordBox x:Name="ApiKeyBox" Grid.Column="0" Height="34" Padding="8,6"
+                                     Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"/>
+                        <TextBox x:Name="ApiKeyVisibleBox" Grid.Column="0" Height="34" Padding="8,6" Visibility="Collapsed"
+                                 Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                 BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"/>
+                        <Button x:Name="ToggleKeyBtn" Grid.Column="1" Content="Show" Style="{StaticResource ModernButton}"
+                                Margin="6,0,0,0" Click="OnToggleKey"/>
+                        <Button x:Name="TestKeyBtn" Grid.Column="2" Content="Test" Style="{StaticResource ModernButton}"
+                                Margin="6,0,0,0" Click="OnTestKey"/>
+                    </Grid>
+                    <TextBlock x:Name="TestResultText" Text="Get a key at https://aistudio.google.com/apikey"
+                               FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,14" TextWrapping="Wrap"/>
+
+                    <!-- Model & Language -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Gemini Model" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="ModelCombo" IsEditable="True" Height="32"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Language" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="LanguageCombo" Height="32"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Theme & Max Steps -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Theme" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="ThemeCombo" Height="32"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Max Autonomous Steps" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="MaxStepsBox" Height="32" Padding="8,5"
+                                     Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushTheme}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Voice -->
+                    <TextBlock Text="VOICE &amp; SPEECH" FontSize="11" FontWeight="Bold"
+                               Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,6"/>
+                    <TextBlock Text="Windows TTS Voice" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="VoiceCombo" Height="32" Margin="0,0,0,10"/>
+
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Text="Speech Speed:" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock x:Name="SpeedValText" Text="0" Foreground="{DynamicResource AccentBrush}"
+                                   FontWeight="Bold" DockPanel.Dock="Right" Width="28" TextAlignment="Right" VerticalAlignment="Center"/>
+                        <Slider x:Name="SpeedSlider" Minimum="-6" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"
+                                ValueChanged="OnSpeedChanged"/>
+                    </DockPanel>
+
+                    <CheckBox x:Name="TtsCheck" Content="Enable voice replies (Windows Text-to-Speech)"
+                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3"/>
+                    <CheckBox x:Name="WakeCheck" Content="Enable optional wake word ('Hey Mani')"
+                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3"/>
+
+                    <!-- Permissions & Startup -->
+                    <TextBlock Text="COMPUTER CONTROL PERMISSIONS &amp; SAFETY" FontSize="11" FontWeight="Bold"
+                               Foreground="{DynamicResource AccentBrush}" Margin="0,14,0,6"/>
+                    <CheckBox x:Name="MouseKbCheck" Content="Allow mouse &amp; keyboard control"
+                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3"/>
+                    <CheckBox x:Name="FilesCheck" Content="Allow file &amp; folder operations"
+                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3"/>
+                    <CheckBox x:Name="AppsCheck" Content="Allow launching apps &amp; browser control"
+                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3"/>
+                    <CheckBox x:Name="ConfirmCheck" Content="Ask confirmation before deleting, sending, or risky actions"
+                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3"/>
+                    <CheckBox x:Name="PreviewCheck" Content="Show live screen preview panel"
+                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3"/>
+                    <CheckBox x:Name="StartupCheck" Content="Start MANI SKY AI automatically with Windows"
+                              Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Border Grid.Row="2" Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="0,0,14,14" Padding="20,0">
+                <DockPanel LastChildFill="False">
+                    <Button Content="Cancel" Style="{StaticResource ModernButton}" Width="96" Click="OnClose"
+                            DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                    <Button Content="Save Settings" Style="{StaticResource AccentButton}" Width="140" Click="OnSave"
+                            DockPanel.Dock="Right" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

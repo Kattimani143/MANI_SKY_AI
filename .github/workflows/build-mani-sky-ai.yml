@@ -1,0 +1,80 @@
+name: Build MANI SKY AI (.NET 8 WPF + Installer)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore solution
+        run: dotnet restore MANI_SKY_AI.sln
+
+      - name: Run unit tests (Core)
+        run: dotnet test tests/ManiSkyAI.Tests/ManiSkyAI.Tests.csproj -c Release --verbosity normal
+
+      - name: Build full WPF solution
+        run: dotnet build MANI_SKY_AI.sln -c Release --no-restore
+
+      - name: Publish self-contained win-x64 ManiSkyAI.exe
+        run: |
+          dotnet publish src/ManiSkyAI/ManiSkyAI.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=false `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -o publish
+
+      - name: Ensure Inno Setup 6 is installed
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (!(Test-Path $iscc)) { throw "ISCC.exe not found!" }
+
+      - name: Compile MANI_SKY_AI_Setup.exe
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\MANI_SKY_AI.iss
+          Get-Item "dist_installer\MANI_SKY_AI_Setup.exe" | Select-Object Name, Length
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MANI_SKY_AI_Setup
+          path: dist_installer/MANI_SKY_AI_Setup.exe
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          name: "MANI SKY AI ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }} (Windows 10/11 Setup)"
+          body: |
+            ### MANI SKY AI — Native C# .NET 8 WPF Desktop AI Agent
+
+            - **`MANI_SKY_AI_Setup.exe`** — Self-contained Windows 10/11 x64 Installer (**No Python, No Electron, No .NET runtime install needed!**)
+            - Includes Desktop shortcut, Start Menu shortcut, custom AI Orb icon, and clean uninstaller.
+
+            #### First Run
+            1. Run `MANI_SKY_AI_Setup.exe` (if SmartScreen warns, click **More info → Run anyway**)
+            2. Launch **MANI SKY AI**
+            3. Click **⚙ Settings**, paste your Gemini API key (https://aistudio.google.com/apikey) — saved securely in **Windows Credential Manager** — and click **Test → Save Settings**!
+          files: dist_installer/MANI_SKY_AI_Setup.exe
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

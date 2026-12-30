@@ -1,0 +1,9 @@
+bin/
+obj/
+publish/
+dist_installer/
+*.user
+*.suo
+.vs/
+*.db
+settings.json
